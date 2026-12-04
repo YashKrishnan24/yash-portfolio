@@ -1,4 +1,4 @@
-import React,{useState,useRef} from 'react';
+import React,{useState,useRef,useEffect} from 'react';
 import{createRoot}from'react-dom/client';
 import{AnimatePresence,MotionConfig,motion,useReducedMotion,useScroll}from'framer-motion';
 import '@fontsource/barlow-condensed/latin-700.css';
@@ -21,6 +21,19 @@ function App(){
  const [index,setIndex]=useState(0),[group,setGroup]=useState(0),[dawn,setDawn]=useState(false),[menu,setMenu]=useState(false);
  const reduced=useReducedMotion(),{scrollYProgress}=useScroll(), start=useRef(null);
  const p=projects[index],g=groups[group];
+ useEffect(()=>{
+  if (!window.IntersectionObserver) return;
+  const elements=document.querySelectorAll('.profile-grid article, .sectionhead, .stackgrid, .contact-poster h2');
+  const observer=new IntersectionObserver(entries=>{
+   for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add('entered-view');
+    observer.unobserve(entry.target);
+   }
+  },{threshold:0.12});
+  elements.forEach(element=>observer.observe(element));
+  return ()=>observer.disconnect();
+ },[]);
  function shift(d){setIndex(i=>(i+d+projects.length)%projects.length);}
  function beginSwipe(e){
   if(!e.isPrimary || e.button!==0 || e.target.closest('a,button,summary,details'))return;
